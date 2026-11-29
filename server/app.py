@@ -1,8 +1,8 @@
-# import os
+import os
 # from dotenv import load_dotenv
 # load_dotenv()
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 # from cs50 import SQL
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -13,13 +13,26 @@ import database.queries as queries
 # Build Schema
 build_schema()
 
-app = Flask(__name__)
+# app = Flask(__name__)
+
+app = Flask(
+    __name__,
+    static_folder="../client/build/assets",
+    static_url_path="/assets"
+)
 CORS(app)
 
+FRONTEND_FOLDER = os.path.abspath(
+    os.path.join(
+        os.path.dirname(__file__),
+        "../client/build"
+    )
+)
 
-@app.route("/", methods=["GET"])
-def index():
-    return jsonify({'message':'This is index'})
+
+# @app.route("/", methods=["GET"])
+# def index():
+#     return jsonify({'message':'This is index'})
  
 
 @app.route("/register", methods=["POST"])
@@ -123,6 +136,18 @@ def delete_task(taskId):
         print(err)
         return jsonify({"status":False, "message":"server error"})
 
+
+
+
+@app.route("/", defaults={"path": ""})
+@app.route("/<path:path>")
+def serve_react(path):
+    file_path = os.path.join(FRONTEND_FOLDER, path)
+
+    if path and os.path.isfile(file_path):
+        return send_from_directory(FRONTEND_FOLDER, path)
+
+    return send_from_directory(FRONTEND_FOLDER, "index.html")
 
 if __name__ == '__main__':
     app.run(host="0.0.0.0", port=5000, debug=True)
