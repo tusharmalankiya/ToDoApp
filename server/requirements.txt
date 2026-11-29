@@ -5,3 +5,4 @@ Werkzeug==3.0.4
 python-dotenv==1.2.4
 psycopg==3.3.9
 psycopg-binary==3.3.9
+psycopg-pool==3.3.3

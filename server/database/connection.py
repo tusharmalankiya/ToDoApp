@@ -13,14 +13,30 @@ def get_database():
     if DATABASE_TYPE == "sqlite":
         database_url = os.getenv(
             "DATABASE_URL",
-            "sqlite:///todo.db"
+            "sqlite:///data/todo.db"
         )
+        db_path = Path(database_url.replace("sqlite:///", "", 1))
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        db_path.touch(exist_ok=True)
 
     elif DATABASE_TYPE == "postgresql":
         database_url = os.getenv("DATABASE_URL")
-        
         if not database_url:
             raise ValueError("DATABASE_URL is missing")
+        
+        # from psycopg_pool import ConnectionPool
+        # pool = ConnectionPool(
+        #     conninfo=database_url,
+        #     min_size=1,
+        #     max_size=5,
+        #     timeout=10,
+        #     open=True
+        # )
+
+        # import atexit
+        # atexit.register(pool.close)
+        # return pool
+
     
     else:
         raise ValueError("Unsupported database type")
